@@ -1,0 +1,24 @@
+{
+  "name": "@tempmail/smtp",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "test": "echo 'No tests yet'"
+  },
+  "dependencies": {
+    "@tempmail/config": "workspace:*",
+    "@tempmail/database": "workspace:*",
+    "@tempmail/mail-core": "workspace:*",
+    "bullmq": "^5.0.0",
+    "smtp-server": "^3.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.5.0"
+  }
+}

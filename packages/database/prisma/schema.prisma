@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://tempmail:change-me@localhost:5432/tempmail?schema=public"
+}
+
+model Domain {
+  id                    String   @id @default(uuid()) @db.Uuid
+  domain                String   @unique
+  type                  String   // 'system' | 'custom'
+  status                String   // 'pending' | 'active' | 'failed' | 'disabled'
+  verificationToken     String?  @map("verification_token")
+  verificationTxtName   String?  @map("verification_txt_name")
+  mxTarget              String?  @map("mx_target")
+  ownerFingerprint      String?  @map("owner_fingerprint")
+  lastCheckedAt         DateTime? @map("last_checked_at") @db.Timestamptz()
+  verifiedAt            DateTime? @map("verified_at") @db.Timestamptz()
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  inboxes Inbox[]
+
+  @@map("domains")
+}
+
+model Inbox {
+  id               String    @id @default(uuid()) @db.Uuid
+  localPart        String    @map("local_part")
+  domainId         String    @map("domain_id") @db.Uuid
+  address          String    @unique
+  source           String    // 'generated' | 'custom' | 'url' | 'smtp_auto'
+  expiresAt        DateTime? @map("expires_at") @db.Timestamptz()
+  lastAccessedAt   DateTime? @map("last_accessed_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  domain   Domain    @relation(fields: [domainId], references: [id])
+  messages Message[]
+
+  @@index([domainId])
+  @@index([expiresAt])
+  @@map("inboxes")
+}
+
+model Message {
+  id          String    @id @default(uuid()) @db.Uuid
+  inboxId     String    @map("inbox_id") @db.Uuid
+  mailFrom    String?   @map("mail_from")
+  rcptTo      String    @map("rcpt_to")
+  subject     String?
+  fromHeader  String?   @map("from_header")
+  toHeader    String?   @map("to_header")
+  textBody    String?   @map("text_body") @db.Text
+  htmlBody    String?   @map("html_body") @db.Text
+  rawSize     Int       @default(0) @map("raw_size")
+  spamScore   Decimal?  @map("spam_score")
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz()
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz()
+
+  inbox       Inbox         @relation(fields: [inboxId], references: [id], onDelete: Cascade)
+  attachments Attachment[]
+
+  @@index([inboxId, receivedAt(sort: Desc)])
+  @@index([deletedAt])
+  @@map("messages")
+}
+
+model Attachment {
+  id          String   @id @default(uuid()) @db.Uuid
+  messageId   String   @map("message_id") @db.Uuid
+  filename    String?
+  mimeType    String?  @map("mime_type")
+  sizeBytes   Int      @map("size_bytes")
+  storageKey  String?  @map("storage_key")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("attachments")
+}

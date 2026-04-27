@@ -1,0 +1,13 @@
+services:
+  web:
+    environment:
+      NODE_ENV: production
+  api:
+    environment:
+      NODE_ENV: production
+  smtp:
+    environment:
+      NODE_ENV: production
+  worker:
+    environment:
+      NODE_ENV: production
